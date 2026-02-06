@@ -1,0 +1,209 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="flights-container">
+    <div class="search-panel glass-panel">
+        <h1>Find Your Wings</h1>
+        <form action="{{ url_for('main.flights') }}" method="post" class="flight-search-form">
+            <div class="search-grid">
+                <div class="input-group">
+                    <label>Origin (IATA)</label>
+                    <input type="text" name="origin" placeholder="e.g. JFK" value="{{ params.get('origin', '') }}"
+                        required maxlength="3">
+                </div>
+                <div class="input-group">
+                    <label>Destination (IATA)</label>
+                    <input type="text" name="destination" placeholder="e.g. LHR"
+                        value="{{ params.get('destination', '') }}" required maxlength="3">
+                </div>
+                <div class="input-group">
+                    <label>Date</label>
+                    <input type="date" name="date" value="{{ params.get('date', '') }}" required>
+                </div>
+                <div class="input-group">
+                    <label>Budget (USD)</label>
+                    <input type="number" name="max_price" placeholder="Optional"
+                        value="{{ params.get('max_price', '') }}">
+                </div>
+            </div>
+            <button type="submit" class="btn-primary search-btn">
+                <i class="fa-solid fa-plane-up"></i> Search Flights
+            </button>
+        </form>
+    </div>
+
+    {% if results is not none %}
+    <div class="results-section">
+        <h2>Found Flights</h2>
+        <div class="flight-results">
+            {% for flight in results %}
+            <div class="flight-card glass-panel">
+                <div class="flight-main">
+                    <div class="airline-info">
+                        <div class="carrier-logo">{{ flight.airline }}</div>
+                        <span class="flight-num">{{ flight.flight_number }}</span>
+                    </div>
+                    <div class="flight-route">
+                        <div class="point">
+                            <span class="time">{{ flight.departure.split()[1] }}</span>
+                            <span class="code">{{ params.origin }}</span>
+                        </div>
+                        <div class="route-line">
+                            <span class="duration">{{ flight.duration.lower() }}</span>
+                            <div class="line"></div>
+                            <span class="stops">{{ flight.stops }} stop(s)</span>
+                        </div>
+                        <div class="point">
+                            <span class="time">{{ flight.arrival.split()[1] }}</span>
+                            <span class="code">{{ params.destination }}</span>
+                        </div>
+                    </div>
+                    <div class="flight-price">
+                        <span class="price-tag">{{ flight.price }}</span>
+                        <button class="btn-book">Book</button>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>No flights found matching your criteria.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .flights-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .search-panel {
+        padding: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .search-panel h1 {
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+
+    .search-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .flight-search-form label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .search-btn {
+        width: 100%;
+        padding: 1rem;
+        font-size: 1.1rem;
+    }
+
+    .flight-card {
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: transform 0.2s;
+    }
+
+    .flight-card:hover {
+        transform: translateY(-2px);
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    .flight-main {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .carrier-logo {
+        font-weight: 700;
+        font-size: 1.2rem;
+        color: var(--primary);
+    }
+
+    .flight-route {
+        flex: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+        text-align: center;
+    }
+
+    .point .time {
+        display: block;
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+
+    .point .code {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.9rem;
+    }
+
+    .route-line {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 100px;
+    }
+
+    .line {
+        width: 100%;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.3);
+        margin: 4px 0;
+        position: relative;
+    }
+
+    .line::after {
+        content: '✈';
+        position: absolute;
+        top: -10px;
+        left: 50%;
+        transform: translateX(-50%) rotate(90deg);
+        color: var(--primary);
+    }
+
+    .flight-price {
+        text-align: right;
+    }
+
+    .price-tag {
+        display: block;
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: #4ade80;
+    }
+
+    .btn-book {
+        padding: 0.5rem 1.5rem;
+        background: white;
+        color: var(--background);
+        border: none;
+        border-radius: 20px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .btn-book:hover {
+        background: #f1f5f9;
+    }
+</style>
+{% endblock %}

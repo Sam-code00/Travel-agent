@@ -1,0 +1,119 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="header-section">
+    <h1>Your AI Travel Advisor</h1>
+    <p>Curated destinations based on your travel history.</p>
+</div>
+
+{% if not recommendations and not get_flashed_messages() %}
+<div class="loading-state">
+    <i class="fa-solid fa-spinner fa-spin"></i>
+    <p>Consulting the AI...</p>
+</div>
+{% endif %}
+
+<div class="recommendations-grid">
+    {% for place in recommendations %}
+    <div class="rec-card glass-panel">
+        <div class="rec-image" style="background-image: url('{{ place.image_url }}')"></div>
+        <div class="rec-content">
+            <div class="rec-header">
+                <h2>{{ place.city }}</h2>
+                <span class="country-badge">{{ place.country }}</span>
+            </div>
+            <p class="reason"><i class="fa-solid fa-wand-magic-sparkles"></i> {{ place.reason }}</p>
+            <form action="{{ url_for('main.add_destination') }}" method="post" class="add-form">
+                <input type="hidden" name="city" value="{{ place.city }}">
+                <input type="hidden" name="country" value="{{ place.country }}">
+                <input type="hidden" name="status" value="planned">
+                <button type="submit" class="btn-add-rec">
+                    <i class="fa-regular fa-heart"></i> Add to Bucket List
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+    .header-section {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .recommendations-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 2.5rem;
+    }
+
+    .rec-card {
+        overflow: hidden;
+        transition: transform 0.3s;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .rec-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--primary);
+    }
+
+    .rec-image {
+        height: 200px;
+        background-size: cover;
+        background-position: center;
+    }
+
+    .rec-content {
+        padding: 1.5rem;
+    }
+
+    .rec-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .rec-header h2 {
+        font-size: 1.4rem;
+    }
+
+    .country-badge {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        letter-spacing: 0.5px;
+    }
+
+    .reason {
+        color: rgba(255, 255, 255, 0.8);
+        font-style: italic;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+
+    .btn-add-rec {
+        width: 100%;
+        padding: 10px;
+        background: transparent;
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-add-rec:hover {
+        background: var(--primary);
+        color: white;
+    }
+</style>
+{% endblock %}

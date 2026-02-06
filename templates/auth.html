@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card glass-panel">
+        <div class="auth-header">
+            <h1>Welcome to TravelAI</h1>
+            <p>Discover your next adventure.</p>
+        </div>
+
+        <div class="auth-forms">
+            <!-- Toggle Switch -->
+            <div class="auth-toggle">
+                <button id="loginBtn" class="active" onclick="showForm('login')">Login</button>
+                <button id="registerBtn" onclick="showForm('register')">Sign Up</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" action="{{ url_for('auth.login') }}" method="post" class="auth-form active">
+                <input type="hidden" name="action" value="login">
+                <div class="input-group">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" name="username" placeholder="Username" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" name="password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn-primary">Start Journey</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" action="{{ url_for('auth.login') }}" method="post" class="auth-form hidden">
+                <input type="hidden" name="action" value="register">
+                <div class="input-group">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" name="username" placeholder="Choose Username" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" name="email" placeholder="Email Address" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" name="password" placeholder="Create Password" required>
+                </div>
+                <button type="submit" class="btn-primary">Create Account</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showForm(type) {
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+
+        if (type === 'login') {
+            loginForm.classList.add('active');
+            loginForm.classList.remove('hidden');
+            registerForm.classList.add('hidden');
+            registerForm.classList.remove('active');
+            loginBtn.classList.add('active');
+            registerBtn.classList.remove('active');
+        } else {
+            loginForm.classList.add('hidden');
+            loginForm.classList.remove('active');
+            registerForm.classList.add('active');
+            registerForm.classList.remove('hidden');
+            loginBtn.classList.remove('active');
+            registerBtn.classList.add('active');
+        }
+    }
+</script>
+{% endblock %}

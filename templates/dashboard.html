@@ -1,0 +1,254 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div class="welcome-text">
+        <h1>Hello, {{ current_user.username }}</h1>
+        <p>Ready for your next adventure?</p>
+    </div>
+    <button class="btn-primary btn-add" onclick="openModal()">
+        <i class="fa-solid fa-plus"></i> Add Destination
+    </button>
+</div>
+
+<div class="trips-grid">
+    <!-- Upcoming Trips -->
+    <section class="trip-column upcoming">
+        <h2><i class="fa-solid fa-plane"></i> Upcoming</h2>
+        <div class="cards-container">
+            {% for trip in upcoming %}
+            <div class="trip-card">
+                <div class="card-bg"
+                    style="background-image: url('https://source.unsplash.com/random/?{{ trip.city }},landmark')"></div>
+                <div class="card-content">
+                    <h3>{{ trip.city }}</h3>
+                    <p class="country">{{ trip.country }}</p>
+                    <div class="trip-date">
+                        <i class="fa-regular fa-calendar"></i>
+                        {{ trip.travel_date.strftime('%b %d, %Y') if trip.travel_date else 'Date TBD' }}
+                    </div>
+                </div>
+                <a href="{{ url_for('main.delete_destination', id=trip.id) }}" class="delete-btn"><i
+                        class="fa-solid fa-trash"></i></a>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>No upcoming trips.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Wishlist / Planned -->
+    <section class="trip-column planned">
+        <h2><i class="fa-regular fa-map"></i> Bucket List</h2>
+        <div class="cards-container">
+            {% for trip in planned %}
+            <div class="trip-card glass-panel">
+                <h3>{{ trip.city }}</h3>
+                <p class="country">{{ trip.country }}</p>
+                <a href="{{ url_for('main.delete_destination', id=trip.id) }}" class="delete-btn"><i
+                        class="fa-solid fa-trash"></i></a>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>Add places you dream of.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Past Trips -->
+    <section class="trip-column visited">
+        <h2><i class="fa-solid fa-passport"></i> Visited</h2>
+        <div class="cards-container">
+            {% for trip in visited %}
+            <div class="trip-card glass-panel">
+                <h3>{{ trip.city }}</h3>
+                <p class="country">{{ trip.country }}</p>
+                <a href="{{ url_for('main.delete_destination', id=trip.id) }}" class="delete-btn"><i
+                        class="fa-solid fa-trash"></i></a>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>No past trips logged.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<!-- Modal -->
+<div id="addModal" class="modal hidden">
+    <div class="modal-content glass-panel">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2>Add Destination</h2>
+        <form action="{{ url_for('main.add_destination') }}" method="post">
+            <div class="input-group">
+                <input type="text" name="city" placeholder="City" required>
+            </div>
+            <div class="input-group">
+                <input type="text" name="country" placeholder="Country" required>
+            </div>
+            <div class="input-group">
+                <select name="status" required onchange="toggleDateInput(this.value)">
+                    <option value="upcoming">Upcoming Trip</option>
+                    <option value="planned">Bucket List</option>
+                    <option value="visited">Visited</option>
+                </select>
+            </div>
+            <div class="input-group" id="dateGroup">
+                <input type="date" name="travel_date">
+            </div>
+            <button type="submit" class="btn-primary">Add Trip</button>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* Dashboard Specific Styles */
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .trips-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+    }
+
+    .trip-column h2 {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        font-size: 1.2rem;
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    .trip-card {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.2s;
+    }
+
+    .trip-card:hover {
+        transform: translateY(-2px);
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    .trip-card h3 {
+        font-size: 1.1rem;
+        margin-bottom: 0.2rem;
+    }
+
+    .trip-card p {
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .trip-date {
+        margin-top: 0.5rem;
+        font-size: 0.85rem;
+        color: var(--primary);
+    }
+
+    .delete-btn {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        color: rgba(255, 255, 255, 0.3);
+        transition: color 0.2s;
+    }
+
+    .delete-btn:hover {
+        color: #ef4444;
+    }
+
+    /* Modal */
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(4px);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        width: 100%;
+        max-width: 400px;
+        padding: 2rem;
+        position: relative;
+    }
+
+    .close-btn {
+        position: absolute;
+        top: 1rem;
+        right: 1.5rem;
+        font-size: 1.5rem;
+        cursor: pointer;
+    }
+
+    .modal.hidden {
+        display: none;
+    }
+
+    .input-group select {
+        width: 100%;
+        padding: 0.8rem;
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid var(--glass-border);
+        border-radius: 8px;
+        color: white;
+        font-family: inherit;
+        outline: none;
+    }
+
+    .input-group select option {
+        background: #1e293b;
+        color: white;
+    }
+</style>
+
+<script>
+    const modal = document.getElementById('addModal');
+    const dateGroup = document.getElementById('dateGroup');
+
+    function openModal() {
+        modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+        modal.classList.add('hidden');
+    }
+
+    function toggleDateInput(status) {
+        if (status === 'visited') {
+            dateGroup.style.display = 'none';
+        } else {
+            dateGroup.style.display = 'block';
+        }
+    }
+
+    // Close modal if clicking outside
+    window.onclick = function (event) {
+        if (event.target == modal) {
+            closeModal();
+        }
+    }
+</script>
+{% endblock %}
